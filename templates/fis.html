@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>m² Fiyatı</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #dfe6ee; color: #1f2a37;
+           font-family: Georgia, "Times New Roman", serif; padding: 32px 16px; }
+    main { max-width: 860px; margin: auto; background: #fff; border-top: 6px solid #14365c; padding: 32px; }
+    h1 { font-size: 1.8rem; font-weight: normal; margin: 0; color: #14365c; }
+    .duzen { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 24px; align-items: flex-start; }
+    form, .fis { flex: 1 1 320px; }
+    label { display: block; margin-bottom: 14px; }
+    input, select { display: block; width: 100%; margin-top: 4px; padding: 10px; font: inherit;
+                    background: #fff; border: 1px solid #aab6c4; border-radius: 3px; }
+    button { width: 100%; padding: 12px; font: inherit; border: 0; border-radius: 3px;
+             background: #14365c; color: #fff; cursor: pointer; }
+    .fis { border: 1px solid #cbd4de; padding: 20px; }
+    .satir { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+    hr { border: 0; border-top: 1px solid #cbd4de; }
+    .toplam { font-size: 1.9rem; text-align: center; margin: 12px 0; color: #14365c; }
+    .kucuk { font-size: .9rem; text-align: center; color: #5b6776; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>m² Fiyatı</h1>
+  <p>Konut bilgilerini girerek tahmini satış fiyatını hesaplayın.</p>
+  <div class="duzen">
+    <form method="post">
+      {% for ad, etiket in [("m2", "Büyüklük (m²)"), ("oda", "Oda sayısı"), ("yas", "Bina yaşı"), ("kat", "Bulunduğu kat")] %}
+      <label>{{ etiket }}
+        <input type="number" name="{{ ad }}" min="{{ sinir[ad][0] }}" max="{{ sinir[ad][1] }}" value="{{ form.get(ad, '') }}" required>
+      </label>
+      {% endfor %}
+      <label>Konum
+        <select name="konum">
+          {% for deger, yazi in konumlar.items() %}
+          <option value="{{ deger }}" {% if form.get("konum") == deger %}selected{% endif %}>{{ yazi }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button>Fiyatı Hesapla</button>
+    </form>
+    <section class="fis">
+      <div class="kucuk">Değerleme Sonucu</div>
+      <hr>
+      {% if sonuc %}
+        {% for ad, tutar in sonuc.kalemler %}
+        <div class="satir"><span>{{ ad }}</span><span>{% if not loop.first and tutar > 0 %}+{% endif %}{{ tutar|tl }}</span></div>
+        {% endfor %}
+        <hr>
+        <div class="toplam">{{ sonuc.fiyat|tl }} TL</div>
+        <div class="satir"><span>Aralık</span><span>{{ sonuc.alt|tl }} - {{ sonuc.ust|tl }}</span></div>
+        <div class="satir"><span>m² fiyatı</span><span>{{ sonuc.m2_fiyat|tl }}</span></div>
+      {% else %}
+        <p class="kucuk">{{ hata or "Sonuç burada görüntülenecektir." }}</p>
+      {% endif %}
+      <hr>
+      <div class="kucuk">Doğrusal regresyon · R² {{ "%.3f"|format(r2) }}</div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
